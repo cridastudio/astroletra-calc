@@ -1,8 +1,34 @@
 # astroletra-calc
 
+[![tests](https://github.com/cridastudio/astroletra-calc/actions/workflows/tests.yml/badge.svg)](https://github.com/cridastudio/astroletra-calc/actions/workflows/tests.yml)
+[![license: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+[![release](https://img.shields.io/github/v/release/cridastudio/astroletra-calc)](https://github.com/cridastudio/astroletra-calc/releases)
+
 Astronomical and astrological calculation service behind [Astroletra](https://astroletra.com), a Spanish-language almanac of the sky. Python 3.12 + FastAPI, ephemerides from JPL DE440, licensed AGPL-3.0.
 
 *[Leer en castellano](#castellano)*
+
+## Why it exists
+
+Many free astronomy and astrology calculators for Spanish speakers are closed, inaccurate by minutes or hours, or tied to one time zone. This service computes the sky for any IANA zone with JPL DE440 and returns plain, tested JSON, so newsrooms, schools, apps and readers in Spain and Latin America can check every time and date themselves. It runs in production every day behind astroletra.com and its free public API.
+
+## Accuracy and validation
+
+- Ephemerides: JPL DE440 through libephemeris and Kerykeion. No Swiss Ephemeris, no network access at runtime.
+- 68 automated tests run on every push and pull request (GitHub Actions), plus a Docker smoke test.
+- Reference instants in the tests are cross-checked with an independent library (Skyfield on JPL DE421); the source of each value is written in the test.
+- Solar eclipse circumstances (Besselian elements, local contacts and magnitude) are compared town by town with the official tables of Spain's National Geographic Institute (IGN) for the eclipses of 2026, 2027 and 2028 (`tools/ign_eclipses.py`).
+
+## Project status and roadmap
+
+Maintained by the Astroletra team and used in production every day. Current version: v0.1.0. Next steps, open for contributors:
+
+- Reference tests for the eclipses of 2028-2030 ([#3](https://github.com/cridastudio/astroletra-calc/issues/3)).
+- English phrases for the per-sign endpoints ([#2](https://github.com/cridastudio/astroletra-calc/issues/2)).
+- A Python package on PyPI with the pure calculation functions, usable without the HTTP service.
+- Lunar eclipse contacts and local visibility per city.
+
+See `CHANGELOG.md` for released changes and `SECURITY.md` to report a vulnerability.
 
 ## What it computes
 
@@ -95,5 +121,9 @@ Servicio de cálculo astronómico y astrológico de [Astroletra](https://astrole
 **Cómo se ejecuta.** Con Docker, `docker compose up --build` después de poner `CALC_KEY` en `.env`. Las rutas y los ejemplos son los de arriba.
 
 **Relación con la API pública.** [`/api/v1/cielo`](https://astroletra.com/datos/api/) sirve el cielo de `/v1/today` precalculado cada día, y los datos abiertos de [astroletra-datos](https://github.com/cridastudio/astroletra-datos) salen de `tools/export_static.py`.
+
+**Precisión.** Efemérides JPL DE440, 68 pruebas automáticas en cada cambio, valores de referencia contrastados con Skyfield y los eclipses de Sol comparados municipio a municipio con las tablas del IGN.
+
+**Estado.** Lo mantiene el equipo de Astroletra y funciona en producción cada día en astroletra.com. Lo próximo está en las issues y en la hoja de ruta de arriba.
 
 **Licencia.** AGPL-3.0. Quien sirva una versión modificada en red tiene que ofrecer su código. Las colaboraciones son bienvenidas: lee `CONTRIBUTING.md`.
